@@ -1,0 +1,153 @@
+mod state;
+mod coordinates_state;
+
+use axum::routing::get;
+use serde::Serialize;
+use socketioxide::{
+    extract::{Data, SocketRef, State},
+    SocketIo,
+};
+use tower::ServiceBuilder;
+use tower_http::cors::CorsLayer;
+use tracing::info;
+use tracing_subscriber::FmtSubscriber;
+
+#[derive(Debug, serde::Deserialize)]
+struct MessageIn {
+    room: String,
+    text: String,
+}
+
+#[derive(serde::Serialize)]
+struct Messages {
+    messages: Vec<state::Message>,
+}
+
+
+#[derive(Debug, serde::Deserialize, Serialize)]
+struct CoordinatesIn {
+    latitud: String,
+    longitud: String,
+    user_name: String,
+    room_map: String,
+}
+
+#[derive(serde::Serialize)]
+struct Coordinates {
+    coordinates: Vec<coordinates_state::Coordinates>,
+}
+
+async fn on_connect(socket: SocketRef) {
+    info!("socket connected: {}", socket.id);
+
+    socket.on(
+        "join",
+        |socket: SocketRef, Data::<String>(room), store: State<state::MessageStore>| async move {
+            info!("Received join: {:?}", room);
+            let _ = socket.leave_all();
+            let _ = socket.join(room.clone());
+            let messages = store.get(&room).await;
+            let _ = socket.emit("messages", Messages { messages });
+        },
+    );
+
+    socket.on(
+        "message",
+        |socket: SocketRef, Data::<MessageIn>(data), store: State<state::MessageStore>| async move {
+            info!("Received message: {:?}", data);
+
+            let response = state::Message {
+                text: data.text,
+                user: format!("anon-{}", socket.id),
+                date: chrono::Utc::now(),
+            };
+
+            store.insert(&data.room, response.clone()).await;
+
+            let _ = socket.within(data.room).emit("message", response);
+        },
+    );
+
+    socket.on(
+        "get_coordinates",
+        |socket: SocketRef, Data::<String>(user_id), store: State<coordinates_state::CoordinatesStore>| async move {
+            info!("Received join: {:?}", user_id);
+            let _ = socket.leave_all();
+            let _ = socket.join(user_id.clone());
+            let coordinates = store.get(&user_id).await;
+            let _ = socket.emit("list_coordinates", Coordinates { coordinates });
+        },
+    );
+
+    socket.on(
+        "coordinates",
+        |socket: SocketRef, Data::<CoordinatesIn>(data), store: State<coordinates_state::CoordinatesStore> | async move {
+            info!("Received Coordinates: {:?}", data);
+
+            let response = coordinates_state::Coordinates {
+                latitud: data.latitud,
+                longitud: data.longitud,
+                user_name: data.user_name,
+                date: chrono::Utc::now(),
+            };
+
+            store.insert(&data.room_map, response.clone()).await;
+
+            let socket_within = socket.within(data.room_map);
+            println!("socket_within: {:?}", socket_within);
+
+            let emit_result = socket_within.emit("coordinates", response.clone());
+
+            match emit_result {
+                Ok(_) => {
+                    // El mensaje se envió correctamente
+                    println!("Mensaje de coordenadas enviado correctamente: {:?}", response);
+                },
+                Err(err) => {
+                    // Ocurrió un error al enviar el mensaje
+                    println!("Error al enviar el mensaje de coordenadas: {}", err);
+                    // Aquí puedes agregar cualquier lógica de manejo de errores adicional
+                }
+            }
+
+        },
+    )
+}
+
+async fn handler(axum::extract::State(io): axum::extract::State<SocketIo>) {
+    info!("handler called");
+    let _ = io.emit("hello", "world");
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    tracing::subscriber::set_global_default(FmtSubscriber::default())?;
+
+    let messages = state::MessageStore::default();
+    let coordinates = coordinates_state::CoordinatesStore::default();
+
+    let (layer, io) = SocketIo::builder()
+        .with_state(messages)
+        .with_state(coordinates)
+        .build_layer();
+
+    io.ns("/", on_connect);
+
+    let app = axum::Router::new()
+        .route("/", get(|| async { "Hello, World!" }))
+        .route("/hello", get(handler))
+        .with_state(io)
+        .layer(
+            ServiceBuilder::new()
+                .layer(CorsLayer::permissive())
+                .layer(layer),
+        );
+
+    info!("Starting server");
+
+    // run our app with hyper, listening globally on port 3000
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:80").await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+
+    Ok(())
+}
