@@ -5,6 +5,7 @@ use tokio::sync::RwLock;
 pub struct Message {
     pub text: String,
     pub user: String,
+    pub user_name: String,
     pub date: chrono::DateTime<chrono::Utc>,
 }
 
@@ -20,7 +21,7 @@ impl MessageStore {
         let mut binding = self.messages.write().await;
         let messages = binding.entry(room.clone()).or_default();
         messages.push_front(message);
-        messages.truncate(20);
+        messages.truncate(100);
     }
 
     pub async fn get(&self, room: &String) -> Vec<Message> {

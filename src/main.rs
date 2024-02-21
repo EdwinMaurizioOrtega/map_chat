@@ -16,6 +16,7 @@ use tracing_subscriber::FmtSubscriber;
 struct MessageIn {
     room: String,
     text: String,
+    user_name: String,
 }
 
 #[derive(serde::Serialize)]
@@ -59,6 +60,7 @@ async fn on_connect(socket: SocketRef) {
             let response = state::Message {
                 text: data.text,
                 user: format!("anon-{}", socket.id),
+                user_name: data.user_name,
                 date: chrono::Utc::now(),
             };
 
