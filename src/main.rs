@@ -30,6 +30,7 @@ struct CoordinatesIn {
     latitud: String,
     longitud: String,
     user_name: String,
+    user_id: i32,
     room_map: String,
 }
 
@@ -90,6 +91,7 @@ async fn on_connect(socket: SocketRef) {
                 latitud: data.latitud,
                 longitud: data.longitud,
                 user_name: data.user_name,
+                user_id: data.user_id,
                 date: chrono::Utc::now(),
             };
 
