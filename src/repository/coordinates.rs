@@ -1,5 +1,6 @@
 use std::collections::{HashMap, VecDeque};
 use tokio::sync::RwLock;
+use crate::database::db::establish_connection;
 
 #[derive(serde::Serialize, Clone, Debug)]
 pub struct Coordinates {
@@ -27,12 +28,38 @@ impl CoordinatesStore {
         }
 
         // Agregar el nuevo mensaje al frente de la lista
-        coordinates.push_front(coordinated);
+        coordinates.push_front(coordinated.clone());
+
 
         // Limitar la cantidad de mensajes en la sala a 100
-        coordinates.truncate(100);
+        coordinates.truncate(500);
 
         println!("Lista Coordenadas: {:?}", coordinates);
+
+
+        // // Establecer la conexión a la base de datos
+        // let connection = establish_connection().await;
+        //
+        // // Convertir las coordenadas a la estructura utilizada por Diesel para la inserción
+        // let db_coordinates = DbCoordinates {
+        //     latitud: coordinated.latitud,
+        //     longitud: coordinated.longitud,
+        //     user_name: coordinated.user_name,
+        //     user_id: coordinated.user_id,
+        //     date: coordinated.date,
+        // };
+        //
+        // // Insertar las coordenadas en la base de datos utilizando Diesel
+        // diesel::insert_into(coordinates::table)
+        //     .values(&NewCoordinate {
+        //         latitud: coordinated.latitud.clone(),
+        //         longitud: coordinated.longitud.clone(),
+        //         user_name: coordinated.user_name.clone(),
+        //         user_id: coordinated.user_id,
+        //         date: coordinated.date,
+        //     })
+        //     .execute(&mut connection)
+        //     .expect("Error al insertar coordenadas en la base de datos");
 
     }
 
