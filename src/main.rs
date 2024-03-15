@@ -103,15 +103,15 @@ async fn on_connect(socket: SocketRef) {
             };
 
             // Define los valores para la inserción
+            let user_id: &str = &response.user_id.to_string();
             let user_name: &str = &response.user_name;
             let date: &str = &response.date.to_string();
             let latitud: &str = &response.latitud;
             let longitud: &str = &response.longitud;
-            let user_id: &str = &response.user_id.to_string();
 
             // Ejecuta la inserción
-            if let Err(err) = sqlx::query!("INSERT INTO public.users (user_name, date, latitud, longitud, user_id) VALUES ($1, $2, $3, $4, $5)",
-                user_name, date, latitud, longitud, user_id)
+            if let Err(err) = sqlx::query!("INSERT INTO public.user_geolocation (user_id, user_name, date, latitud, longitud ) VALUES ($1, $2, $3, $4, $5)",
+                user_id, user_name, date, latitud, longitud)
                 .execute(&pool)
                 .await
             {

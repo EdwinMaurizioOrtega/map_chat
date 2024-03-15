@@ -5,7 +5,7 @@ pub async fn establish_connection() -> Result<PgPool, sqlx::Error> {
     let options = PgConnectOptions::new()
         .host("localhost")
         .port(5432) // Puerto predeterminado de PostgreSQL
-        .database("credito")
+        .database("postgres")
         .username("postgres")
         .password("hththt");
 
