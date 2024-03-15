@@ -8,7 +8,7 @@ pub struct Coordinates {
     pub longitud: String,
     pub user_name: String,
     pub user_id: i32,
-    pub date: chrono::DateTime<chrono::Utc>,
+    pub date: chrono::DateTime<chrono::Local>,
 }
 
 pub type RoomStore = HashMap<String, VecDeque<Coordinates>>;

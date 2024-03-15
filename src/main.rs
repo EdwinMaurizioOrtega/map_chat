@@ -4,6 +4,7 @@ mod repository;
 
 use std::env;
 use axum::routing::get;
+use chrono::Local;
 use dotenv::dotenv;
 use serde::Serialize;
 use socketioxide::{
@@ -68,7 +69,7 @@ async fn on_connect(socket: SocketRef) {
                 longitud: data.longitud,
                 user_name: data.user_name,
                 user_id: data.user_id,
-                date: chrono::Utc::now(),
+                date: Local::now(),
             };
 
             store.insert(&data.room_map, response.clone()).await;
@@ -143,7 +144,7 @@ async fn on_connect(socket: SocketRef) {
     //             text: data.text,
     //             user: format!("anon-{}", socket.id),
     //             user_name: data.user_name,
-    //             date: chrono::Utc::now(),
+    //             date: chrono::Local::now(),
     //         };
     //
     //         store.insert(&data.room, response.clone()).await;

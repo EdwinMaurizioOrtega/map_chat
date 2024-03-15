@@ -3,5 +3,5 @@ pub struct NewCoordinate {
     pub longitud: String,
     pub user_name: String,
     pub user_id: i32,
-    pub date: chrono::DateTime<chrono::Utc>,
+    pub date: chrono::DateTime<chrono::Local>,
 }

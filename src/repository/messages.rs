@@ -6,7 +6,7 @@ pub struct Message {
     pub text: String,
     pub user: String,
     pub user_name: String,
-    pub date: chrono::DateTime<chrono::Utc>,
+    pub date: chrono::DateTime<chrono::Local>,
 }
 
 pub type RoomStore = HashMap<String, VecDeque<Message>>;
