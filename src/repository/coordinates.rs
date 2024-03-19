@@ -22,20 +22,18 @@ impl CoordinatesStore {
     pub async fn insert(&self, room_map: &String, coordinated: Coordinates) {
         let mut binding = self.coordinates_data.write().await;
         let coordinates = binding.entry(room_map.clone()).or_default();
-        if let Some(index) = coordinates.iter().position(|m| m.user_id == coordinated.user_id) {
-            // Si se encuentra una coordenada con el mismo user_id, eliminarlo
-            coordinates.remove(index);
-        }
+        // if let Some(index) = coordinates.iter().position(|m| m.user_id == coordinated.user_id) {
+        //     // Si se encuentra una coordenada con el mismo user_id, eliminarlo
+        //     coordinates.remove(index);
+        // }
 
         // Agregar el nuevo mensaje al frente de la lista
-        coordinates.push_front(coordinated.clone());
-
+        coordinates.push_front(coordinated);
 
         // Limitar la cantidad de mensajes en la sala a 100
         coordinates.truncate(500);
 
         println!("Lista Coordenadas: {:?}", coordinates);
-
 
         // // Establecer la conexión a la base de datos
         // let connection = establish_connection().await;
