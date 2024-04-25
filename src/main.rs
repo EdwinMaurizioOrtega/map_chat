@@ -38,6 +38,7 @@ struct CoordinatesIn {
     user_name: String,
     user_id: i32,
     room_map: String,
+    company: String
 }
 
 #[derive(serde::Serialize)]
@@ -69,6 +70,7 @@ async fn on_connect(socket: SocketRef) {
                 longitud: data.longitud,
                 user_name: data.user_name,
                 user_id: data.user_id,
+                company: data.company,
                 date: Local::now(),
             };
 
@@ -105,14 +107,15 @@ async fn on_connect(socket: SocketRef) {
 
             // Define los valores para la inserción
             let user_id: &str = &response.user_id.to_string();
+            let company: &str = &response.company;
             let user_name: &str = &response.user_name;
             let date: &str = &response.date.to_string();
             let latitud: &str = &response.latitud;
             let longitud: &str = &response.longitud;
 
             // Ejecuta la inserción
-            if let Err(err) = sqlx::query!("INSERT INTO public.user_geolocation (user_id, user_name, date, latitud, longitud ) VALUES ($1, $2, $3, $4, $5)",
-                user_id, user_name, date, latitud, longitud)
+            if let Err(err) = sqlx::query!("INSERT INTO public.user_geolocation (user_id, user_name, date, latitud, longitud, company ) VALUES ($1, $2, $3, $4, $5, $6)",
+                user_id, user_name, date, latitud, longitud, company)
                 .execute(&pool)
                 .await
             {
