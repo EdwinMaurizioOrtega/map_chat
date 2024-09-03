@@ -31,8 +31,8 @@ impl CoordinatesStore {
         // Agregar el nuevo mensaje al frente de la lista
         coordinates.push_front(coordinated);
 
-        // Limitar la cantidad de mensajes en la sala a 100
-        coordinates.truncate(500);
+        // Limitar la cantidad de mensajes en la sala a 5000
+        coordinates.truncate(5000);
 
         println!("Lista Coordenadas: {:?}", coordinates);
 
